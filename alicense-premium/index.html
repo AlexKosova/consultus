@@ -163,7 +163,7 @@ body{font-size:17px;line-height:1.65}.wrap{width:calc(100% - 36px)}.page-scroll{
 <section class="section" id="faq"><div class="wrap"><div class="section-head"><p class="eyebrow">05 / Вопросы и ответы</p><h2>Частые вопросы</h2></div><div class="faq-list"><details class="faq-item"><summary>Сколько стоит сопровождение под ключ?</summary><p>Стоимость комплексного сопровождения — 80 000 ₽. Если помощь нужна только на отдельном этапе, стоимость обсуждается индивидуально.</p></details><details class="faq-item"><summary>Сколько занимает оформление?</summary><p>Срок оказания услуги — 15 рабочих дней с момента подачи документов на лицензию.</p></details><details class="faq-item"><summary>Как оплачивается выезд на объект?</summary><p>Стоимость выезда сотрудника — 5 000 ₽. Она оплачивается отдельно и засчитывается в счёт оплаты за лицензию.</p></details><details class="faq-item"><summary>Можно ли обратиться за помощью только на одном этапе?</summary><p>Да. Стоимость помощи на отдельном этапе обсуждается индивидуально.</p></details></div></div></section>
 <footer class="footer"><div class="wrap"><a class="brand" href="#home">АлкоКонсультант</a><div class="footer-links"><a href="/alicense-premium/tobacco/">Табачная лицензия</a><a href="#about">О нас</a><a href="#theory">О лицензиях</a><a href="#price">Стоимость</a><a href="#contact" data-contact>Обратная связь</a></div><small>Политика конфиденциальности и контакты будут добавлены после согласования.</small></div></footer></main>
 <button class="floating-cta" data-contact type="button" hidden>Консультация ↗</button>
-<dialog id="contact" aria-labelledby="contact-heading"><div class="dialog-head"><h2 id="contact-heading">Получить консультацию</h2><button class="close-btn" type="button" data-close aria-label="Закрыть">×</button></div><form class="form"><label>Ваше имя<input name="name" autocomplete="name" placeholder="Имя" required></label><label>Телефон<input type="tel" name="phone" autocomplete="tel" placeholder="+7" required></label><label>Электронная почта<input type="email" name="email" autocomplete="email" placeholder="mail@example.ru" required></label><button type="submit" class="button primary">Свяжитесь со мной</button><a class="button secondary call-direct" href="tel:" data-direct-call aria-label="Или свяжитесь с нами сами"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.1-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.5 3.2a2 2 0 0 1-.6 2.1l-1.3 1.3a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.6l3.2.5a2 2 0 0 1 1.7 2Z"/></svg>Или свяжитесь с нами сами</span></a><p class="notice">Демонстрационная форма. Отправка заявок пока не подключена.</p><p class="status" role="status"></p></form></dialog>
+<dialog id="contact" aria-labelledby="contact-heading"><div class="dialog-head"><h2 id="contact-heading">Получить консультацию</h2><button class="close-btn" type="button" data-close aria-label="Закрыть">×</button></div><div class="form"><p>Оставьте контактные данные в форме обратной связи или свяжитесь с нами по телефону.</p><button type="button" class="button primary" id="open-crm-form">Оставить заявку ↗</button><a class="button secondary call-direct" href="tel:" data-direct-call aria-label="Или свяжитесь с нами сами"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.1-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.5 3.2a2 2 0 0 1-.6 2.1l-1.3 1.3a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.6l3.2.5a2 2 0 0 1 1.7 2Z"/></svg>Или свяжитесь с нами сами</span></a><p class="status" id="crm-status" role="status" aria-live="polite"></p></div></dialog>
 
 <script>
 const scroller=document.querySelector('.page-scroll'), contact=document.getElementById('contact');
@@ -171,7 +171,36 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.querySelectorAll('[data-contact]').forEach(el=>el.addEventListener('click',e=>{e.preventDefault();if(!contact.open)contact.showModal()}));
 document.querySelectorAll('[data-close]').forEach(el=>el.onclick=()=>el.closest('dialog').close());
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}}));
-document.querySelector('.form').onsubmit=e=>{e.preventDefault();document.querySelector('.status').textContent='Заявка не отправлена: приём заявок ещё не подключён.'};
+// Load the official CRM widget only after a visitor requests it.
+const crmButton=document.getElementById('open-crm-form'),crmStatus=document.getElementById('crm-status');
+let crmLoader=null;
+function loadCrmScript(){
+ if(window.SberCrmFormBuilder&&typeof window.SberCrmFormBuilder.D==='function')return Promise.resolve();
+ if(crmLoader)return crmLoader;
+ crmLoader=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src='https://app.sbercrm.com/form-builder-web/downloader.bundle.js?v=1796671997660';
+  script.async=true;
+  const timeout=setTimeout(()=>fail(),15000);
+  function fail(){clearTimeout(timeout);script.remove();crmLoader=null;reject(new Error('CRM script unavailable'))}
+  script.onload=()=>{clearTimeout(timeout);if(window.SberCrmFormBuilder&&typeof window.SberCrmFormBuilder.D==='function')resolve();else fail()};
+  script.onerror=fail;document.head.appendChild(script);
+ });
+ return crmLoader;
+}
+crmButton.addEventListener('click',async()=>{
+ if(crmButton.disabled)return;
+ crmButton.disabled=true;crmStatus.textContent='Открываем форму…';
+ try{
+  await loadCrmScript();
+  if(!contact.open)return;
+  contact.close();
+  try{new SberCrmFormBuilder.D("ebf7041a-f272-11f1-9265-971a100d0cba", "https://app.sbercrm.com/form-builder-web")}
+  catch(error){if(!contact.open)contact.showModal();throw error}
+  crmStatus.textContent='';
+ }catch(error){crmStatus.textContent='Не удалось открыть форму. Попробуйте ещё раз или свяжитесь с нами по телефону.'}
+ finally{crmButton.disabled=false}
+});
 document.querySelectorAll('a[href^="#"]:not([data-contact])').forEach(a=>a.addEventListener('click',e=>{const target=document.querySelector(a.hash);if(target){e.preventDefault();target.scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'});history.replaceState(null,'',a.hash)}}));
 if(location.hash==='#contact')contact.showModal();else if(location.hash){const target=document.getElementById(location.hash.slice(1));if(target)requestAnimationFrame(()=>target.scrollIntoView({block:'start',behavior:'instant'}))}
 const tabs=[...document.querySelectorAll('.tab')],panels=[...document.querySelectorAll('.theory-panel')];let active=0;
