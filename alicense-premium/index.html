@@ -179,7 +179,7 @@ function loadCrmScript(){
  if(crmLoader)return crmLoader;
  crmLoader=new Promise((resolve,reject)=>{
   const script=document.createElement('script');
-  script.src='https://app.sbercrm.com/form-builder-web/downloader.bundle.js?v=1796671997660';
+  script.src='https://app.sbercrm.com/form-builder-web/downloader.bundle.js?v=1796672612785';
   script.async=true;
   const timeout=setTimeout(()=>fail(),15000);
   function fail(){clearTimeout(timeout);script.remove();crmLoader=null;reject(new Error('CRM script unavailable'))}
